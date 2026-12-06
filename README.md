@@ -65,6 +65,14 @@ One TL074 between the jacks and the two audio boards, each section a unity-gain 
 
 Values are a starting point, not yet measured on hardware.
 
+## Wide layout (in progress)
+
+`docs/nhe-2x2-audio-wide.vrt`: a starting point with the ADC socket on the left edge and the DAC
+socket on the right, both boards sticking out sideways, and the GPIO socket along the bottom.
+Buffer-area tracks are kept from the build layout below; the rest is routed. Every net is connected
+with four wire links (BCK, DATA and two for LRCK), which VeroRoute lists as broken nets along with GND
+and 5 V (those two join through the Pi's own pins).
+
 ## Build layout
 
 ![Build layout: component side and solder side, from the VeroRoute project](docs/layout.svg)
