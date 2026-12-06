@@ -65,27 +65,20 @@ One TL074 between the jacks and the two audio boards, each section a unity-gain 
 
 Values are a starting point, not yet measured on hardware.
 
-## Wide layout (in progress)
+## Build layout (v3)
 
-`docs/nhe-2x2-audio-wide.vrt`: a starting point with the ADC socket on the left edge and the DAC
-socket on the right, both boards sticking out sideways, and the GPIO socket along the bottom.
-Buffer-area tracks are kept from the build layout below; the rest is routed. Every net is connected
-with four wire links (BCK, DATA and two for LRCK), which VeroRoute lists as broken nets along with GND
-and 5 V (those two join through the Pi's own pins).
+![Build layout v3: component side and solder side, from the VeroRoute project](docs/layout.svg)
 
-## Build layout
+Niels's v3 layout in VeroRoute (`docs/nhe-2x2-audio.vrt`), drawn by `docs/vrt_view.py` from a
+dump of the project (`tools/vr_dump.cpp` → `docs/vr_layout.json`) and checked against the
+netlist: every net is connected (GND and 5 V also join through the Pi's own pins), no shorts.
 
-![Build layout: component side and solder side, from the VeroRoute project](docs/layout.svg)
-
-The board as laid out in VeroRoute (`docs/nhe-2x2-audio.vrt`), drawn by
-`docs/vrt_view.py` from a dump of the project (`tools/vr_dump.cpp` → `docs/vr_layout.json`)
-and checked against the netlist: every net is connected once the two wire links are in.
-
-- **Two wire links** (green, on the trace side, each hopping one GPIO pin): L1 from J4 pin 4
-  to GPIO 35 (LRCK), L2 from J4 pin 6 to GPIO 39 (the ADC's ground).
-- **R14 lies flat:** standing, it would hit the top of the ADC board.
-- **Overlap with the Pi:** the traces on row 33 put the board edge about 9 mm over the Pi.
-  Check it clears the Pi 5 Active Cooler, or move those traces up.
+- **GPIO socket:** its pins are bent so the two rows land on board rows 34 and 37, with two free
+  rows between them for tracks. Even pins (5 V, 12, 38, 40) on the inner row, odd pins outer.
+- **Both converter boards stick out to the left:** the DAC on J2, the ADC on J4 below it. Only
+  traces under them; spacing checked on the real parts.
+- **One wire** (BCK) on the parts side, hopping a track. The board has copper on one side only,
+  so it can't short.
 
 The first, generated layout is below, for reference.
 

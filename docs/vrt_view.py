@@ -21,7 +21,7 @@ for net, refs in nets.items():
     for r in refs: netname[pin(r)[2]] = net
 cell = {(r, k): nid for l, r, k, nid, w in d['cells'] if nid >= 0}
 # wire links still to add by hand: (net, from pin, to pin, why)
-LINKS = [('LRCK', 'J4-4', 'JPIO-3', 'ADC LRCK to GPIO 35'), ('GND', 'J4-6', 'JPIO-1', 'ADC GND to GPIO 39')]
+LINKS = []
 # connectivity (orthogonal; diagonals are off) + links + the Pi's own GND pins
 par = {}
 def f(a):
@@ -31,14 +31,20 @@ def f(a):
 for (r, k), nid in cell.items():
     for dr, dk in ((1, 0), (0, 1)):
         if cell.get((r + dr, k + dk)) == nid: par[f((r, k))] = f((r + dr, k + dk))
-for net, a_, b_, why in LINKS:
-    par[f(tuple(pin(a_)[:2]))] = f(tuple(pin(b_)[:2]))
+WIRES = []
+for c in d['comps']:
+    if c['typeid'] == 200:   # VeroRoute wire
+        ends = [(r, k) for l, r, k, nid, w in d['cells'] if w and r == c['row'] and c['col'] <= k < c['col'] + c['cols']] if c['rows'] == 1 else \
+               [(r, k) for l, r, k, nid, w in d['cells'] if w and k == c['col'] and c['row'] <= r < c['row'] + c['rows']]
+        if len(ends) == 2: WIRES.append((netname.get(cell.get(ends[0]), '?'), ends[0], ends[1]))
+for net, a_, b_ in WIRES:
+    par[f(a_)] = f(b_)
 gpio_gnd = [r for r in nets['GND'] if r.startswith('JP')]
 for a_, b_ in zip(gpio_gnd, gpio_gnd[1:]):
     par[f(tuple(pin(a_)[:2]))] = f(tuple(pin(b_)[:2]))
 bad = {n: len({f(tuple(pin(r)[:2])) for r in refs}) for n, refs in nets.items()}
 bad = {n: p for n, p in bad.items() if p > 1}
-print('with the two links:', 'every net connected' if not bad else f'still open: {bad}')
+print('wires:', WIRES, '|', 'every net connected' if not bad else f'still open: {bad}')
 
 P = 22
 NETC = {'GND': '#3a3a3a', 'P12V': '#c0392b', 'N12V': '#1e7bd6', 'P5V': '#d9822b',
@@ -73,23 +79,19 @@ W = (COLS + 1) * P + 120; H1 = (ROWS + 1) * P
 H = 120 + H1 + 120 + H1 + 260
 a(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" font-family="Helvetica, Arial, sans-serif">')
 a(f'<rect width="{W}" height="{H}" fill="#fff"/>')
-t(40, 40, 'NHE Pi 2x2 Audio: build layout (from NHE-2x2-Pi-Audio.vrt)', 24, 'start', weight='700')
-t(40, 64, f'{COLS} x {ROWS} holes. Drawn from the VeroRoute layout; checked against the netlist: ' + ('every net connected once the two green links are in.' if not bad else 'OPEN NETS: ' + str(bad)), 13, 'start', '#575757')
+t(40, 40, 'NHE Pi 2x2 Audio: build layout v3 (from 2x2_Audio_Pi-v3.vrt)', 24, 'start', weight='700')
+t(40, 64, f'{COLS} x {ROWS} holes. Drawn from the VeroRoute layout; checked against the netlist: ' + ('every net connected (GND and 5 V also through the Pi’s own pins).' if not bad else 'OPEN NETS: ' + str(bad)), 13, 'start', '#575757')
 # top
 X, Y = board(60, 130, 'Component side', 'Parts as placed. Faint lines: traces underneath. Dashed: where the converter boards and the Pi sit.', False)
 tracks(X, Y, 0.22)
 def rect(r0, r1, c0, c1, col, lab):
     a(f'<rect x="{X(c0)}" y="{Y(r0)}" width="{X(c1)-X(c0)}" height="{Y(r1)-Y(r0)}" rx="6" fill="{col}" fill-opacity="0.08" stroke="{col}" stroke-width="1.6" stroke-dasharray="6 4"/>')
     t((X(c0) + X(c1)) / 2, Y((r0 + r1) / 2), lab, 12, color=col, weight='700')
-rect(10.2, 29.9, 7.65, 19.35, '#2a7a8c', 'ADC board (body up from J4)')
-rect(16.2, 29.4, 21.2, 27.5, '#6d4aa8', 'DAC (body up)')
-a(f'<rect x="{X(21.6)}" y="{Y(14.6)}" width="{X(27.1)-X(21.6)}" height="{P*1.6}" rx="3" fill="#6d4aa8" fill-opacity="0.3"/>')
-t(X(24.35), Y(15.4) + 4, 'jack', 9, color='#fff', weight='700')
-gx = [p[1] for p in comps['JPIE']['pins']]; gr = comps['JPIE']['pins'][0][0]
-a(f'<rect x="{X(min(gx)-11.5)}" y="{Y(gr-0.88)}" width="{P*33.5}" height="{P*4}" fill="#c0392b" fill-opacity="0.07" stroke="#c0392b" stroke-width="1.6" stroke-dasharray="6 4"/>')
-t(X((min(gx) + max(gx)) / 2), Y(gr + 3.6), 'Raspberry Pi edge (upright, under here)', 10, color='#c0392b', weight='700')
+rect(21.6, 33.4, -0.5, 10.9, '#2a7a8c', 'ADC (sticks out left)')
+rect(15.5, 21.8, -0.5, 10.4, '#6d4aa8', 'DAC (sticks out left)')
 for name, c in comps.items():
     pins = c['pins']; typ = c['type']
+    if not pins or any(p[0] < 0 for p in pins): continue
     xs = [X(p[1]) for p in pins]; ys = [Y(p[0]) for p in pins]
     if typ == 'PAD':
         g, n = name.rsplit('_', 1); lab = PADLAB.get(g, [name])[int(n) - 1] if g in PADLAB else name
@@ -130,10 +132,13 @@ for name, c in comps.items():
         a(f'<circle cx="{mx}" cy="{my}" r="{P*0.72:.1f}" fill="{col}" stroke="#111"/>')
         if typ == 'CAP_ELECTRO_200':
             t(cx0, cy0 + 4, '+', 12, color='#fff', weight='700')
-    warn = name == 'R14'
+    warn = False
     horiz = r0 == r1
     lx, ly_, an = (mx, my - P * 0.62, 'middle') if horiz else (mx + P * 0.6, my + 3.5, 'start')
     t(lx, ly_, name + ('  ← lay flat' if warn else ''), 8.5, an, '#c0392b' if warn else INK, '700')
+for i, (net, a_, b_) in enumerate(WIRES):
+    a(f'<line x1="{X(a_[1])}" y1="{Y(a_[0])}" x2="{X(b_[1])}" y2="{Y(b_[0])}" stroke="#2a9a2a" stroke-width="4"/>')
+    t((X(a_[1]) + X(b_[1])) / 2, Y(a_[0]) - P * 0.55, f'wire: {net}', 9.5, 'middle', '#2a9a2a', '700')
 for i, (net, a_, b_, why) in enumerate(LINKS):
     p0, p1 = pin(a_), pin(b_)
     a(f'<line x1="{X(p0[1])+5}" y1="{Y(p0[0])}" x2="{X(p1[1])+5}" y2="{Y(p1[0])}" stroke="#2a9a2a" stroke-width="3.5"/>')
@@ -145,18 +150,17 @@ tracks(X, Y, 1)
 for name, c in comps.items():
     for p in c['pins']:
         a(f'<circle cx="{X(p[1])}" cy="{Y(p[0])}" r="{P*0.18:.1f}" fill="#fff" stroke="{INK}" stroke-width="1.1"/>')
-for net, a_, b_, why in LINKS:
-    p0, p1 = pin(a_), pin(b_)
-    a(f'<line x1="{X(p0[1])+5}" y1="{Y(p0[0])}" x2="{X(p1[1])+5}" y2="{Y(p1[0])}" stroke="#2a9a2a" stroke-width="3.5"/>')
+for net, a_, b_ in WIRES:
+    a(f'<line x1="{X(a_[1])}" y1="{Y(a_[0])}" x2="{X(b_[1])}" y2="{Y(b_[0])}" stroke="#2a9a2a" stroke-width="4"/>')
 ly = oy2 + H1 + 50
 for i, (lab, c) in enumerate([('Ground', NETC['GND']), ('+12 V', NETC['P12V']), ('−12 V', NETC['N12V']), ('5 V', NETC['P5V']),
                                ('I2S clocks', NETC['BCK']), ('I2S data', NETC['DATA']), ('Audio', '#0f9d8a')]):
     x = 60 + i * 140
     a(f'<rect x="{x}" y="{ly}" width="26" height="8" rx="4" fill="{c}"/>'); t(x + 34, ly + 8, lab, 12, 'start')
-notes = ['Two wire links to add (green), on the trace side, each hopping one GPIO pin: L1 J4 pin 4 to GPIO 35 (LRCK), L2 J4 pin 6 to GPIO 39 (the ADC’s ground).',
-         'R14 stands under the top of the ADC board: lay it flat (about 3 mm tall) or move it out of the dashed area.',
-         'Row 33 has traces below the GPIO edge row: the board edge goes past them, so the carrier overlaps the Pi by about 9 mm. Check it clears the Active Cooler.',
-         'Pin 1 boxes are red. The GPIO edge-row box is pin 39; check the mirror: the Pi’s pin 1 (square pad on its underside) meets the right-hand end of the edge row.']
+notes = ['One wire (green, BCK) on the parts side, hopping a track. The parts side has no copper, so it can’t short.',
+         'GPIO socket: its two pin rows are bent apart to rows 34 and 37 (two empty rows between). Even pins (5 V, 12, 38, 40) inner, odd pins outer.',
+         'Both converter boards stick out to the left (DAC on J2 above, ADC on J4 below); only traces underneath. Spacing checked on the real parts.',
+         'Pin 1 boxes are red. Check the Pi’s pin 1 (square pad on its underside) meets the right-hand end of the outer row before soldering anything else.']
 for j, n in enumerate(notes):
     t(60, ly + 40 + j * 22, '• ' + n, 12.5, 'start', '#323232')
 a('</svg>')
