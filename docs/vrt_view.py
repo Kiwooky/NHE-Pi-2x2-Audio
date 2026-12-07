@@ -79,7 +79,7 @@ W = (COLS + 1) * P + 120; H1 = (ROWS + 1) * P
 H = 120 + H1 + 120 + H1 + 260
 a(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" font-family="Helvetica, Arial, sans-serif">')
 a(f'<rect width="{W}" height="{H}" fill="#fff"/>')
-t(40, 40, 'NHE Pi 2x2 Audio: build layout v3 (from 2x2_Audio_Pi-v3.vrt)', 24, 'start', weight='700')
+t(40, 40, 'NHE Pi 2x2 Audio: build layout v4 (from 2x2_Audio_Pi-v4.vrt)', 24, 'start', weight='700')
 t(40, 64, f'{COLS} x {ROWS} holes. Drawn from the VeroRoute layout; checked against the netlist: ' + ('every net connected (GND and 5 V also through the Pi’s own pins).' if not bad else 'OPEN NETS: ' + str(bad)), 13, 'start', '#575757')
 # top
 X, Y = board(60, 130, 'Component side', 'Parts as placed. Faint lines: traces underneath. Dashed: where the converter boards and the Pi sit.', False)
@@ -87,8 +87,8 @@ tracks(X, Y, 0.22)
 def rect(r0, r1, c0, c1, col, lab):
     a(f'<rect x="{X(c0)}" y="{Y(r0)}" width="{X(c1)-X(c0)}" height="{Y(r1)-Y(r0)}" rx="6" fill="{col}" fill-opacity="0.08" stroke="{col}" stroke-width="1.6" stroke-dasharray="6 4"/>')
     t((X(c0) + X(c1)) / 2, Y((r0 + r1) / 2), lab, 12, color=col, weight='700')
-rect(21.6, 33.4, -0.5, 10.9, '#2a7a8c', 'ADC (sticks out left)')
-rect(15.5, 21.8, -0.5, 10.4, '#6d4aa8', 'DAC (sticks out left)')
+rect(26.6, 38.4, -0.5, 11.9, '#2a7a8c', 'ADC (sticks out left)')
+rect(20.5, 26.8, -0.5, 11.4, '#6d4aa8', 'DAC (sticks out left)')
 for name, c in comps.items():
     pins = c['pins']; typ = c['type']
     if not pins or any(p[0] < 0 for p in pins): continue
@@ -158,7 +158,7 @@ for i, (lab, c) in enumerate([('Ground', NETC['GND']), ('+12 V', NETC['P12V']), 
     x = 60 + i * 140
     a(f'<rect x="{x}" y="{ly}" width="26" height="8" rx="4" fill="{c}"/>'); t(x + 34, ly + 8, lab, 12, 'start')
 notes = ['One wire (green, BCK) on the parts side, hopping a track. The parts side has no copper, so it can’t short.',
-         'GPIO socket: its two pin rows are bent apart to rows 34 and 37 (two empty rows between). Even pins (5 V, 12, 38, 40) inner, odd pins outer.',
+         'GPIO socket: its two pin rows are bent apart to rows 39 and 42 (two empty rows between). Even pins (5 V, 12, 38, 40) inner, odd pins outer.',
          'Both converter boards stick out to the left (DAC on J2 above, ADC on J4 below); only traces underneath. Spacing checked on the real parts.',
          'Pin 1 boxes are red. Check the Pi’s pin 1 (square pad on its underside) meets the right-hand end of the outer row before soldering anything else.']
 for j, n in enumerate(notes):

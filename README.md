@@ -65,15 +65,15 @@ One TL074 between the jacks and the two audio boards, each section a unity-gain 
 
 Values are a starting point, not yet measured on hardware.
 
-## Build layout (v3)
+## Build layout (v4)
 
-![Build layout v3: component side and solder side, from the VeroRoute project](docs/layout.svg)
+![Build layout v4: component side and solder side, from the VeroRoute project](docs/layout.svg)
 
-Niels's v3 layout in VeroRoute (`docs/nhe-2x2-audio.vrt`), drawn by `docs/vrt_view.py` from a
+Niels's v4 layout in VeroRoute (cleaner tracks, all resistors lying flat) (`docs/nhe-2x2-audio.vrt`), drawn by `docs/vrt_view.py` from a
 dump of the project (`tools/vr_dump.cpp` → `docs/vr_layout.json`) and checked against the
 netlist: every net is connected (GND and 5 V also join through the Pi's own pins), no shorts.
 
-- **GPIO socket:** its pins are bent so the two rows land on board rows 34 and 37, with two free
+- **GPIO socket:** its pins are bent so the two rows land on board rows 39 and 42, with two free
   rows between them for tracks. Even pins (5 V, 12, 38, 40) on the inner row, odd pins outer.
 - **Both converter boards stick out to the left:** the DAC on J2, the ADC on J4 below it. Only
   traces under them; spacing checked on the real parts.
