@@ -2937,7 +2937,7 @@
 <line x1="346" y1="702" x2="412" y2="702" stroke="#2a9a2a" stroke-width="4"/>
 <text x="379.0" y="689.9" font-size="9.5" text-anchor="middle" fill="#2a9a2a" font-weight="700">wire: BCK</text>
 <text x="60.0" y="1254.0" font-size="18" text-anchor="start" fill="#212121" font-weight="700">Solder side (flipped left to right)</text>
-<text x="60.0" y="1272.0" font-size="12" text-anchor="start" fill="#7b7b7b" font-weight="400">Every line is a trace: solder bridges between pads, or tinned wire. Green: the two wire links.</text>
+<text x="60.0" y="1272.0" font-size="12" text-anchor="start" fill="#7b7b7b" font-weight="400">Every line is a trace: solder bridges between pads, or tinned wire. Green: the BCK wire (parts side).</text>
 <rect x="60" y="1284" width="902" height="1034" rx="8" fill="#e9dcc0" stroke="#c9b48a"/>
 <circle cx="940" cy="1306" r="6.6" fill="#d8b36a"/><circle cx="940" cy="1306" r="2.6" fill="#fff8e6"/>
 <circle cx="918" cy="1306" r="6.6" fill="#d8b36a"/><circle cx="918" cy="1306" r="2.6" fill="#fff8e6"/>

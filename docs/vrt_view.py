@@ -145,7 +145,7 @@ for i, (net, a_, b_, why) in enumerate(LINKS):
     t(X(p0[1]) + 5, Y(p1[0]) + P * 0.95, f'L{i+1}', 10, 'middle', '#2a9a2a', '700')
 # solder side
 oy2 = 130 + H1 + 120
-X, Y = board(60, oy2, 'Solder side (flipped left to right)', 'Every line is a trace: solder bridges between pads, or tinned wire. Green: the two wire links.', True)
+X, Y = board(60, oy2, 'Solder side (flipped left to right)', 'Every line is a trace: solder bridges between pads, or tinned wire. Green: the BCK wire (parts side).', True)
 tracks(X, Y, 1)
 for name, c in comps.items():
     for p in c['pins']:
